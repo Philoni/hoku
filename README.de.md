@@ -1,5 +1,5 @@
 <p align="center"><img src="docs/images/icon.png" width="128" alt="Hoku-Icon"></p>
-<h1 align="center">Hoku</h1>
+<h1 align="center">Hoku – Menüleisten-App für Philips Hue</h1>
 
 <p align="center"><strong>Deine Philips-Hue-Lichter direkt in der Mac-Menüleiste – mit Siri, ganz ohne iPhone.</strong></p>
 <p align="center"><sub>Native macOS-App · lokal, ohne Cloud und ohne Konto · kostenlos und Open Source</sub></p>
@@ -133,7 +133,7 @@ Ins Internet geht nur: die Bridge-Suche bei Signify (`discovery.meethue.com`), f
 
 ## Status und Ausblick
 
-Hoku ist eine **Beta**. Die App gibt es auf Deutsch und Englisch, je nach Systemsprache (ab 0.9.1); automatische Updates sind geplant. Was als Nächstes kommt, steht im [CHANGELOG](CHANGELOG.md).
+Hoku ist eine **Beta**. Die App gibt es auf Deutsch und Englisch, je nach Systemsprache (ab 0.9.1); automatische Updates sind geplant, eine Windows-Version (Infobereich) ist in Arbeit. Was als Nächstes kommt, steht im [CHANGELOG](CHANGELOG.md).
 
 ## Mitmachen und Lizenz
 

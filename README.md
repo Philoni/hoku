@@ -1,5 +1,5 @@
 <p align="center"><img src="docs/images/icon.png" width="128" alt="Hoku icon"></p>
-<h1 align="center">Hoku</h1>
+<h1 align="center">Hoku – Menu Bar App for Philips Hue</h1>
 
 <p align="center"><strong>Your Philips Hue lights in the Mac menu bar – with Siri, no iPhone required.</strong></p>
 <p align="center"><sub>Native macOS app · local only, no cloud, no account · free and open source</sub></p>
@@ -133,7 +133,7 @@ Only two things go to the internet: the bridge search at Signify (`discovery.mee
 
 ## Status and roadmap
 
-Hoku is a **beta**. It is available in German and English, following the system language (from 0.9.1). Automatic updates are planned. See the [CHANGELOG](CHANGELOG.md) for what is coming next.
+Hoku is a **beta**. It is available in German and English, following the system language (from 0.9.1). Automatic updates are planned, and a Windows version (system tray) is in development. See the [CHANGELOG](CHANGELOG.md) for what is coming next.
 
 ## Contributing and license
 
