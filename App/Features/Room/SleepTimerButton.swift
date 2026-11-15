@@ -25,7 +25,7 @@ struct SleepTimerButton: View {
                 .font(.system(size: 11, weight: .semibold, design: .rounded))
                 .padding(.horizontal, 4)
             }
-            .buttonStyle(.glass)
+            .glassButton()
             .help("Einschlaf-Timer abbrechen")
             .accessibilityLabel("Einschlaf-Timer abbrechen")
             .transition(.blurReplace)
@@ -42,7 +42,7 @@ struct SleepTimerButton: View {
             }
             .menuStyle(.button)
             .menuIndicator(.hidden)
-            .buttonStyle(.glass)
+            .glassButton()
             .buttonBorderShape(.circle)
             .fixedSize()
             .disabled(!isOn)

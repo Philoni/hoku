@@ -72,7 +72,7 @@ struct BackButton: View {
             .padding(.trailing, 3)
             .frame(height: 26)
         }
-        .buttonStyle(.glass)
+        .glassButton()
         .buttonBorderShape(.capsule)
         .help("Zurück (Esc)")
         .accessibilityLabel("Zurück")
@@ -96,7 +96,7 @@ struct CircleIconButton: View {
                 .frame(width: diameter, height: diameter)
                 .symbolEffect(.bounce, value: bounce)
         }
-        .buttonStyle(.glass)
+        .glassButton()
         .buttonBorderShape(.circle)
         .help(title)
         .accessibilityLabel(title)

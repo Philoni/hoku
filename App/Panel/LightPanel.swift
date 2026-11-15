@@ -49,13 +49,10 @@ final class GlassContainerController: NSViewController {
         container.layer?.cornerCurve = .continuous
         container.layer?.masksToBounds = true
 
-        let glass = NSGlassEffectView()
-        glass.cornerRadius = 24
-        glass.style = .regular
-        glass.autoresizingMask = [.width, .height]
         addChild(hosting)
-        glass.contentView = hosting.view
-        container.addSubview(glass)
+        let backdrop = PanelBackdrop.wrap(hosting.view, cornerRadius: 24)
+        backdrop.autoresizingMask = [.width, .height]
+        container.addSubview(backdrop)
         view = container
     }
 

@@ -161,7 +161,7 @@ private struct AppCredentialsCard: View {
                     Label(copied ? String(localized: "Kopiert") : CloudAuthorization.callbackURL, systemImage: copied ? "checkmark" : "doc.on.doc")
                         .font(.system(size: 11, weight: .semibold, design: .monospaced))
                 }
-                .buttonStyle(.glass)
+                .glassButton()
                 .controlSize(.small)
                 Spacer()
             }
@@ -181,12 +181,12 @@ private struct AppCredentialsCard: View {
                 Button("Seite öffnen") {
                     NSWorkspace.shared.open(URL(string: "https://developers.meethue.com/my-apps/")!)
                 }
-                .buttonStyle(.glass)
+                .glassButton()
                 Spacer()
                 Button("Speichern") {
                     Task { await cloud.saveApp(clientID: clientID, clientSecret: clientSecret) }
                 }
-                .buttonStyle(.glassProminent)
+                .prominentGlassButton()
                 .disabled(clientID.isEmpty || clientSecret.isEmpty)
             }
             .controlSize(.small)
@@ -229,14 +229,14 @@ private struct SignInCard: View {
                 Button("Andere App-Daten …") {
                     Task { await cloud.signOut(keepingApp: false) }
                 }
-                .buttonStyle(.glass)
+                .glassButton()
                 Spacer()
                 if cloud.status == .signingIn {
                     ProgressView().controlSize(.small)
                     Text("Warte auf den Browser …").foregroundStyle(.secondary)
                 } else {
                     Button("Bei Hue anmelden") { cloud.signIn() }
-                        .buttonStyle(.glassProminent)
+                        .prominentGlassButton()
                 }
             }
             .controlSize(.small)
@@ -277,10 +277,10 @@ private struct ConnectedCard: View {
             }
             HStack {
                 Button("Abmelden") { Task { await cloud.signOut(keepingApp: true) } }
-                    .buttonStyle(.glass)
+                    .glassButton()
                 Spacer()
                 Button("Test-Mitteilung") { Task { await watcher.sendTestNotification() } }
-                    .buttonStyle(.glass)
+                    .glassButton()
                     .disabled(watcher.isChecking)
             }
             .controlSize(.small)

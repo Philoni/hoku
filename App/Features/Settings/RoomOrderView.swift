@@ -27,7 +27,7 @@ struct RoomOrderView: View {
                             Haptics.tap()
                             withAnimation(Theme.spring) { model.updateGroupOrder { $0 = GroupOrder() } }
                         }
-                        .buttonStyle(.glass)
+                        .glassButton()
                         .controlSize(.small)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.top, 6)

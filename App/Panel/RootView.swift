@@ -141,7 +141,7 @@ private struct Toast: View {
                 .foregroundStyle(.secondary)
         }
         .padding(12)
-        .glassEffect(.regular, in: .rect(cornerRadius: 16))
+        .glassSurface(in: .rect(cornerRadius: 16))
         .task {
             AccessibilityNotification.Announcement(message).post()
             try? await Task.sleep(for: .seconds(5))

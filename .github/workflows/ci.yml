@@ -1,10 +1,12 @@
-# Tests HueKit, builds the app without signing, and makes sure no personal data slipped in.
+# Tests HueKit, builds the app without signing, makes sure no personal data slipped in,
+# and launches the built app on the oldest supported macOS to render its screens.
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -25,3 +27,43 @@ jobs:
           xcodebuild -project Hoku.xcodeproj -scheme Hoku -configuration Release \
             -derivedDataPath build/DerivedData -quiet \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM="" build
+      - name: Pack app for the macOS 15 run
+        run: |
+          APP=build/DerivedData/Build/Products/Release/Hoku.app
+          codesign --force --deep --sign - "$APP"
+          ditto -c -k --keepParent "$APP" Hoku.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hoku-app
+          path: Hoku.zip
+          retention-days: 3
+
+  # The app needs the macOS 26 SDK to build, so the older system only runs it.
+  run-on-macos-15:
+    needs: test-and-build
+    runs-on: macos-15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: hoku-app
+      - name: Launch in demo mode and render every screen
+        run: |
+          sw_vers
+          ditto -x -k Hoku.zip .
+          mkdir screens
+          HOKU_DEMO=1 HOKU_SNAPSHOT="$PWD/screens" Hoku.app/Contents/MacOS/Hoku &
+          PID=$!
+          for _ in $(seq 1 90); do
+            [ -f screens/wizard-8-done.png ] && break
+            kill -0 $PID 2>/dev/null || break
+            sleep 1
+          done
+          kill $PID 2>/dev/null || true
+          ls screens
+          test -f screens/home.png && test -f screens/wizard-8-done.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens-macos-15
+          path: screens
+          retention-days: 14

@@ -4,7 +4,7 @@ name: Hoku
 options:
   bundleIdPrefix: io.github.philoni
   deploymentTarget:
-    macOS: "26.0"
+    macOS: "15.0"
   developmentLanguage: de
   createIntermediateGroups: true
 

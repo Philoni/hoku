@@ -16,7 +16,7 @@ struct RoutineEditor: View {
         VStack(spacing: 10) {
             PageHeader(title: routine == nil ? (kind == .wakeUp ? String(localized: "Neuer Wecker") : String(localized: "Neue Routine")) : draft.name, onBack: done) {
                 Button(isSaving ? "…" : "Sichern") { save() }
-                    .buttonStyle(.glassProminent)
+                    .prominentGlassButton()
                     .controlSize(.small)
                     .disabled(isSaving || draft.groupID.isEmpty || draft.name.isEmpty)
                     .keyboardShortcut(.defaultAction)
@@ -104,7 +104,7 @@ struct RoutineEditor: View {
 
                     if routine != nil {
                         Button("Löschen", role: .destructive) { confirmDelete = true }
-                            .buttonStyle(.glass)
+                            .glassButton()
                             .controlSize(.small)
                             .padding(.top, 4)
                     }

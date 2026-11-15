@@ -56,7 +56,7 @@ struct ConnectionDetailsView: View {
                                 .background(RoundedRectangle(cornerRadius: 8).fill(Theme.control))
                                 .onSubmit(apply)
                             Button(isChecking ? "Prüfe …" : "Übernehmen", action: apply)
-                                .buttonStyle(.glass)
+                                .glassButton()
                                 .controlSize(.small)
                                 .disabled(isChecking || host.trimmingCharacters(in: .whitespaces).isEmpty)
                         }

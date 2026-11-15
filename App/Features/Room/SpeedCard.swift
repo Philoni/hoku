@@ -23,7 +23,7 @@ struct SpeedCard: View {
                     store.recall(scene, as: .static)
                 }
                 .labelStyle(.iconOnly)
-                .buttonStyle(.glass)
+                .glassButton()
                 .buttonBorderShape(.circle)
                 .controlSize(.small)
                 .help("Dynamik anhalten")

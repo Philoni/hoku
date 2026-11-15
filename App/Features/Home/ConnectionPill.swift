@@ -18,13 +18,13 @@ struct ConnectionPill: View {
             case .offline:
                 pill("Bridge gerade nicht erreichbar", systemImage: "wifi.exclamationmark", color: .orange) {
                     Button("Erneut") { store.reconnect() }
-                        .buttonStyle(.glass)
+                        .glassButton()
                         .controlSize(.small)
                 }
             case .unauthorized:
                 pill("Hoku ist nicht mehr gekoppelt", systemImage: "key.slash", color: .red) {
                     Button("Koppeln") { model.forgetBridge() }
-                        .buttonStyle(.glass)
+                        .glassButton()
                         .controlSize(.small)
                 }
             }
@@ -52,6 +52,6 @@ struct ConnectionPill: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .glassEffect(.regular, in: .capsule)
+        .glassSurface(in: .capsule)
     }
 }

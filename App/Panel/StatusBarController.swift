@@ -380,7 +380,7 @@ struct ShortcutFeedbackView: View {
         .padding(.leading, 13)
         .padding(.trailing, 17)
         .padding(.vertical, 8)
-        .glassEffect(.regular, in: .capsule)
+        .glassSurface(in: .capsule)
         .padding(6)
         .fixedSize()
     }

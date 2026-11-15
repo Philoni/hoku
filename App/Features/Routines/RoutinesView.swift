@@ -60,7 +60,7 @@ struct RoutinesView: View {
             } label: {
                 Image(systemName: "plus").font(.system(size: 11, weight: .bold))
             }
-            .buttonStyle(.glass)
+            .glassButton()
             .buttonBorderShape(.circle)
             .controlSize(.small)
             .help("\(title) hinzufügen")

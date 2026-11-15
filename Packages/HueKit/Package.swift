@@ -6,7 +6,7 @@ let package = Package(
     name: "HueKit",
     defaultLocalization: "de",
     platforms: [
-        .macOS(.v26),
+        .macOS(.v15),
     ],
     products: [
         .library(name: "HueKit", targets: ["HueKit"]),

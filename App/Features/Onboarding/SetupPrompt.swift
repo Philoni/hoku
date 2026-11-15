@@ -16,7 +16,7 @@ struct SetupPrompt: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             Button("Einrichtung starten") { presentation.openSetup() }
-                .buttonStyle(.glassProminent)
+                .prominentGlassButton()
                 .controlSize(.large)
                 .padding(.top, 4)
         }

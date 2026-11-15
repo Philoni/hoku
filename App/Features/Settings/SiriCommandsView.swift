@@ -65,7 +65,7 @@ struct SiriCommandsView: View {
                     )
                     .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.glassProminent)
+                .prominentGlassButton()
                 .disabled(pending.isEmpty || isInstalling)
             }
         }

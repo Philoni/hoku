@@ -196,10 +196,10 @@ struct SettingsView: View {
 
                     HStack {
                         Button("Bridge trennen …", role: .destructive) { confirmForget = true }
-                            .buttonStyle(.glass)
+                            .glassButton()
                         Spacer()
                         Button("Beenden") { NSApplication.shared.terminate(nil) }
-                            .buttonStyle(.glass)
+                            .glassButton()
                             .keyboardShortcut("q", modifiers: .command)
                     }
                     .controlSize(.small)

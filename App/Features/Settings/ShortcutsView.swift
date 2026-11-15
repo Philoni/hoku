@@ -196,7 +196,7 @@ struct HotKeyRecorder: View {
                 .frame(minWidth: 70)
                 .contentTransition(.opacity)
         }
-        .buttonStyle(.glass)
+        .glassButton()
         .controlSize(.small)
         .help(isRequired ? "Klicken und neue Tastenkombination drücken" : "Klicken und Tastenkombination drücken · ⌫ entfernt sie")
         .accessibilityLabel(name.isEmpty ? Text("Tastenkürzel") : Text("Tastenkürzel für \(name)"))

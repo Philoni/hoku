@@ -49,7 +49,7 @@ struct PageScroll<Content: View>: View {
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
             }
             .scrollIndicators(.never)
-            .scrollEdgeEffectStyle(.soft, for: .vertical)
+            .softScrollEdges()
             .frame(height: min(max(contentHeight, 40), maxHeight))
             // …while the cards keep exactly their width and position.
             .padding(.horizontal, -Self.overflow)
