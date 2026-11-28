@@ -23,7 +23,10 @@ struct ConnectionPill: View {
                 }
             case .unauthorized:
                 pill("Hoku ist nicht mehr gekoppelt", systemImage: "key.slash", color: .red) {
-                    Button("Koppeln") { model.forgetBridge() }
+                    Button("Koppeln") {
+                        // At another place only that bridge goes; home stays paired.
+                        if let place = model.currentPlace { model.removeExtra(place) } else { model.forgetBridge() }
+                    }
                         .glassButton()
                         .controlSize(.small)
                 }

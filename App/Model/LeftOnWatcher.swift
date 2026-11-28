@@ -104,16 +104,21 @@ final class LeftOnWatcher {
     /// Until the home network is known, every chance to see it counts: opening the
     /// panel, and the half-hourly timer. Waking and network changes cover the rest;
     /// a Mac that stays put at home would otherwise never get a reason to look.
+    /// Home is decided by the home bridge only, also while Hoku talks to another place's.
+    var homeCredentials: BridgeCredentials? {
+        Snapshot.isDemo ? store.credentials : CredentialStore.load()
+    }
+
     func learnHomeIfNeeded() {
         guard homeRouters.isEmpty, isLearningHome, !Snapshot.isDemo, !Snapshot.isRequested,
-              let credentials = store.credentials
+              let credentials = homeCredentials
         else { return }
         Task { await locate(credentials, retries: 0) }
     }
 
     /// "Jetzt prüfen" in the settings: looks right away, also at home, and never notifies.
     func checkNow() async {
-        guard let credentials = store.credentials else { return }
+        guard let credentials = homeCredentials else { return }
         await locate(credentials, retries: 0)
         await fetchReport()
     }
@@ -123,7 +128,7 @@ final class LeftOnWatcher {
     /// own bookkeeping is left alone.
     func sendTestNotification() async {
         guard await requestNotificationPermission() else { return }
-        guard let credentials = store.credentials else {
+        guard let credentials = homeCredentials else {
             error = String(localized: "Keine Bridge gekoppelt.")
             return
         }
@@ -159,7 +164,7 @@ final class LeftOnWatcher {
     }
 
     private func evaluate(_ trigger: LeftOnPolicy.Trigger) async {
-        guard isLearningHome, let credentials = store.credentials else { return }
+        guard isLearningHome, let credentials = homeCredentials else { return }
         await locate(credentials, retries: isEnabled && trigger == .arrival ? 3 : 0)
         // A newer wake/unlock/network event replaced this one: let it do the work.
         guard isEnabled, !Task.isCancelled else { return }
@@ -203,7 +208,7 @@ final class LeftOnWatcher {
     private func fetchReport() async -> LeftOnReport? {
         guard connection.isConnected else { return nil }
         // Never report (or offer to switch off) a bridge other than the paired one.
-        guard !connection.grantsOtherBridge(than: store.credentials) else {
+        guard !connection.grantsOtherBridge(than: homeCredentials) else {
             error = String(localized: "Dein Hue-Konto gibt eine andere Bridge frei als die gekoppelte.")
             return nil
         }
@@ -243,7 +248,7 @@ final class LeftOnWatcher {
             if store.connection == .live, location == .home {
                 try await store.switchEverythingOff()
             } else {
-                guard !connection.grantsOtherBridge(than: store.credentials) else {
+                guard !connection.grantsOtherBridge(than: homeCredentials) else {
                     throw CloudError.unexpected(String(localized: "Dein Hue-Konto gibt eine andere Bridge frei als die gekoppelte."))
                 }
                 var homeID = lastReport?.homeGroupedLightID

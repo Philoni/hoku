@@ -129,6 +129,16 @@ struct HomeView: View {
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .contentTransition(.opacity)
                 .lineLimit(1)
+            if let place = model.currentPlace {
+                Label(place.name ?? String(localized: "Weiterer Ort"), systemImage: "building.2.fill")
+                    .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(Theme.control))
+                    .help("Hoku ist mit der Bridge an einem weiteren Ort verbunden")
+            }
             Spacer(minLength: 4)
             CircleIconButton(title: String(localized: "Wecker & Routinen"), systemImage: "alarm.fill", diameter: 22) { push(.routines) }
 

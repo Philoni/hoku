@@ -1,0 +1,66 @@
+import Foundation
+import Testing
+@testable import HueKit
+
+@Suite struct PlacesTests {
+    let home = BridgeCredentials(bridgeID: "001788fffe000001", host: "192.168.1.20", applicationKey: "home-key")
+    let office = BridgeCredentials(bridgeID: "001788FFFE000002", host: "office.example.com", applicationKey: "office-key")
+
+    func temporaryDirectory() -> URL {
+        FileManager.default.temporaryDirectory.appending(path: "hoku-places-\(UUID().uuidString)", directoryHint: .isDirectory)
+    }
+
+    @Test func storesExtrasApartFromHome() throws {
+        let directory = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        #expect(ExtraBridgeStore.load(from: directory).isEmpty)
+
+        try ExtraBridgeStore.upsert(office, in: directory)
+        #expect(ExtraBridgeStore.load(from: directory) == [office])
+        #expect(!FileManager.default.fileExists(atPath: directory.appending(path: "bridge.json").path))
+
+        let attributes = try FileManager.default.attributesOfItem(atPath: ExtraBridgeStore.file(in: directory).path)
+        #expect((attributes[.posixPermissions] as? NSNumber)?.intValue == 0o600)
+    }
+
+    @Test func pairingAgainReplacesTheEntry() throws {
+        let directory = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try ExtraBridgeStore.upsert(office, in: directory)
+        var moved = office
+        moved.bridgeID = office.bridgeID.lowercased()
+        moved.host = "office-moved.example.com"
+        let bridges = try ExtraBridgeStore.upsert(moved, in: directory)
+        #expect(bridges.count == 1)
+        #expect(bridges.first?.host == "office-moved.example.com")
+    }
+
+    @Test func removingTheLastExtraDeletesTheFile() throws {
+        let directory = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try ExtraBridgeStore.upsert(office, in: directory)
+        try ExtraBridgeStore.remove(bridgeID: "001788fffe000002", in: directory)
+        #expect(!FileManager.default.fileExists(atPath: ExtraBridgeStore.file(in: directory).path))
+    }
+
+    func found(_ id: String, at host: String) -> DiscoveredBridge {
+        DiscoveredBridge(id: id, host: host, name: "Hue Bridge", modelID: nil)
+    }
+
+    @Test func homeWinsWhenBothAnswer() {
+        let choice = PlaceChoice.pick(home: home, extras: [office], found: [
+            found("001788fffe000002", at: "office.example.com"), found("001788fffe000001", at: "192.168.1.20"),
+        ])
+        #expect(choice?.bridgeID == home.bridgeID)
+    }
+
+    @Test func takesTheOtherPlaceWithItsCurrentAddress() {
+        let choice = PlaceChoice.pick(home: home, extras: [office], found: [found("001788fffe000002", at: "office-new.example.com")])
+        #expect(choice?.applicationKey == "office-key")
+        #expect(choice?.host == "office-new.example.com")
+    }
+
+    @Test func unknownBridgesAreIgnored() {
+        #expect(PlaceChoice.pick(home: home, extras: [office], found: [found("001788fffe0000ff", at: "other.example.com")]) == nil)
+    }
+}

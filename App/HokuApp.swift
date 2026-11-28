@@ -76,6 +76,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 setup?.show(mode: .fullSetup)
                 continue
             }
+            // Siri and own shortcuts send these; they are meant for home's lights.
+            guard model.isAtHome else {
+                model.store.reportError(String(localized: "Befehle per Siri oder URL schalten nur die Lampen zu Hause."))
+                continue
+            }
             Task {
                 // Launched via URL: wait for the first state load before resolving names.
                 if model.store.lastSync == nil { await model.store.refresh() }

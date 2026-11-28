@@ -10,6 +10,7 @@ enum Route: Hashable {
     case siriCommands
     case shortcuts
     case connection
+    case places
     case roomOrder
     case leftOnReminder
 }
@@ -114,6 +115,8 @@ struct RootView: View {
             ShortcutsView(pop: pop)
         case .connection:
             ConnectionDetailsView(pop: pop)
+        case .places:
+            PlacesView(pop: pop)
         case .roomOrder:
             RoomOrderView(pop: pop)
         case .leftOnReminder:

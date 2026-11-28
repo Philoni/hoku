@@ -5372,6 +5372,276 @@
           }
         }
       }
+    },
+    "%@ entfernen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@"
+          }
+        }
+      }
+    },
+    "%@ umbenennen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename %@"
+          }
+        }
+      }
+    },
+    "%lld Bridges": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld bridges"
+          }
+        }
+      }
+    },
+    "Befehle per Siri oder URL schalten nur die Lampen zu Hause.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri and URL commands only control the lights at home."
+          }
+        }
+      }
+    },
+    "Drück die runde Taste auf „%@“": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press the round button on “%@”"
+          }
+        }
+      }
+    },
+    "Entfernen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        }
+      }
+    },
+    "Fertig": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "Hier ist keine neue Bridge. Bist du im Netzwerk der anderen Bridge?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No new bridge here. Are you on the other bridge’s network?"
+          }
+        }
+      }
+    },
+    "Hoku ist mit der Bridge an einem weiteren Ort verbunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoku is connected to the bridge at another place"
+          }
+        }
+      }
+    },
+    "Hoku nimmt automatisch die Bridge, die gerade erreichbar ist. Siri, Tastenkürzel, Gäste und „Licht aus beim Verlassen“ gelten nur zu Hause.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoku automatically uses the bridge that is reachable right now. Siri, keyboard shortcuts, guests and “lights off when you leave” only apply at home."
+          }
+        }
+      }
+    },
+    "Hoku vergisst den Schlüssel dieser Bridge. Dein Zuhause bleibt, wie es ist.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoku forgets this bridge’s key. Your home stays as it is."
+          }
+        }
+      }
+    },
+    "Kürzel schalten nur die Lampen zu Hause": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shortcuts only control the lights at home"
+          }
+        }
+      }
+    },
+    "Name des Orts": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Place name"
+          }
+        }
+      }
+    },
+    "Nicht in Reichweite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not in range"
+          }
+        }
+      }
+    },
+    "Nur Zuhause": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home only"
+          }
+        }
+      }
+    },
+    "Nur zu Hause": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home only"
+          }
+        }
+      }
+    },
+    "Ort entfernen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove place"
+          }
+        }
+      }
+    },
+    "Ort entfernen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove place?"
+          }
+        }
+      }
+    },
+    "Orte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Places"
+          }
+        }
+      }
+    },
+    "Suche Bridges in diesem Netzwerk …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking for bridges on this network …"
+          }
+        }
+      }
+    },
+    "Umbenennen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename"
+          }
+        }
+      }
+    },
+    "Weitere Bridge hinzufügen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add another bridge"
+          }
+        }
+      }
+    },
+    "Weitere Orte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other places"
+          }
+        }
+      }
+    },
+    "Weiterer Ort": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other place"
+          }
+        }
+      }
+    },
+    "Zuhause": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home"
+          }
+        }
+      }
+    },
+    "Zuhause trennen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect home …"
+          }
+        }
+      }
+    },
+    "z. B. Büro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. Office"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

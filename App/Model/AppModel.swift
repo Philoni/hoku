@@ -20,6 +20,16 @@ final class AppModel {
     let cloud = CloudConnection()
     let leftOn: LeftOnWatcher
     private(set) var phase: Phase = .onboarding
+    /// Bridges at other places (office …). Home is `bridge.json`; see `ExtraBridgeStore`.
+    private(set) var extraBridges: [BridgeCredentials] = Snapshot.isDemo ? [] : ExtraBridgeStore.load()
+    /// The other place Hoku is connected to right now; nil at home.
+    var currentPlace: BridgeCredentials? {
+        guard let current = store.credentials else { return nil }
+        return extraBridges.first { $0.isSameBridge(as: current) }
+    }
+    /// Siri, shortcuts, guests, the away automation and everything Hoku learns belong to
+    /// home only; at another place Hoku is just the menu bar.
+    var isAtHome: Bool { currentPlace == nil }
 
     // Onboarding
     private(set) var discovered: [DiscoveredBridge] = []
@@ -76,7 +86,11 @@ final class AppModel {
         var order = store.groupOrder
         change(&order)
         store.groupOrder = order
-        if !Snapshot.isDemo { Preferences.save(order, as: "groupOrder") }
+        if !Snapshot.isDemo { Preferences.save(order, as: groupOrderKey) }
+    }
+
+    private var groupOrderKey: String {
+        currentPlace.map { "groupOrder.\($0.bridgeID.lowercased())" } ?? "groupOrder"
     }
 
     /// What the user turns on when; makes suggestions personal.
@@ -92,6 +106,7 @@ final class AppModel {
     @ObservationIgnored private let pathMonitor = NWPathMonitor()
     @ObservationIgnored private var lastRecoveryAttempt: Date = .distantPast
     @ObservationIgnored private var networkWasSatisfied = true
+    @ObservationIgnored private var placeCheckTask: Task<Void, Never>?
 
     init() {
         leftOn = LeftOnWatcher(store: store, connection: cloud)
@@ -99,6 +114,7 @@ final class AppModel {
         // The demo home has its own rooms; a saved order belongs to the real ones.
         if !Snapshot.isDemo { store.groupOrder = Preferences.load("groupOrder") ?? GroupOrder() }
         store.onSceneActivated = { [weak self] scene in
+            guard self?.isAtHome == true else { return }
             self?.usage.record(sceneID: scene.id)
             if let usage = self?.usage { UsageFile.save(usage) }
         }
@@ -108,6 +124,7 @@ final class AppModel {
             phase = .ready
             store.connect(credentials)
         }
+        checkPlaceSoon()
         observeSystem()
         startRecoveryLoop()
         syncSystemIntegrations()
@@ -133,6 +150,8 @@ final class AppModel {
 
         // Siri only expands phrases like "Hoku ${room} an" after the app has told it
         // the current rooms, lights and scenes — so do that on every launch, not only on changes.
+        // Another place's rooms must never replace home's list or erase its former names.
+        guard isAtHome else { return }
         if !snapshot.rooms.isEmpty, snapshot != savedSnapshot || !didAnnounceParameters {
             if let savedSnapshot, store.nameHistory.recordRenames(from: savedSnapshot, to: snapshot) {
                 try? store.nameHistory.save()
@@ -213,7 +232,7 @@ final class AppModel {
             guard store.credentials?.bridgeID == credentials.bridgeID else { return nil }
             var updated = credentials
             updated.host = host
-            try CredentialStore.save(updated)
+            try save(updated)
             store.connect(updated)
             return nil
         } catch {
@@ -222,6 +241,31 @@ final class AppModel {
     }
 
     func pair(with bridge: DiscoveredBridge) {
+        pair(with: bridge) { [weak self] credentials in
+            try CredentialStore.save(credentials)
+            self?.phase = .ready
+            self?.use(credentials)
+        }
+    }
+
+    /// Pairs a bridge at another place. Hoku switches to it right away only when home
+    /// isn't reachable (both on one network: home stays).
+    func pairExtra(with bridge: DiscoveredBridge) {
+        pair(with: bridge) { [weak self] credentials in
+            guard let self else { return }
+            extraBridges = try ExtraBridgeStore.upsert(credentials)
+            if store.connection != .live { use(credentials) }
+        }
+    }
+
+    func removeExtra(_ credentials: BridgeCredentials) {
+        extraBridges = (try? ExtraBridgeStore.remove(bridgeID: credentials.bridgeID)) ?? extraBridges
+        if let current = store.credentials, current.isSameBridge(as: credentials), let home = CredentialStore.load() {
+            use(home)
+        }
+    }
+
+    private func pair(with bridge: DiscoveredBridge, then finish: @escaping (BridgeCredentials) throws -> Void) {
         pairingTask?.cancel()
         pairingBridge = bridge
         onboardingError = nil
@@ -234,10 +278,8 @@ final class AppModel {
                 ) { [weak self] seconds in
                     self?.pairingSecondsLeft = seconds
                 }
-                try CredentialStore.save(credentials)
+                try finish(credentials)
                 pairingBridge = nil
-                phase = .ready
-                store.connect(credentials)
             } catch is CancellationError {
                 pairingBridge = nil
             } catch {
@@ -257,10 +299,34 @@ final class AppModel {
     /// removed in the Hue app under Settings → Apps.
     func forgetBridge() {
         manualKey = ""
+        if !isAtHome {
+            // Only home is forgotten here; the other places stay for later.
+            CredentialStore.delete()
+            store.forget()
+            discovered = []
+            phase = .onboarding
+            return
+        }
         store.forget()
         CredentialStore.delete()
         discovered = []
         phase = .onboarding
+    }
+
+    /// Switches the live connection to `credentials` and brings along what belongs to that place.
+    private func use(_ credentials: BridgeCredentials) {
+        store.connect(credentials)
+        if !Snapshot.isDemo { store.groupOrder = Preferences.load(groupOrderKey) ?? GroupOrder() }
+        if isAtHome { syncSystemIntegrations() }
+    }
+
+    /// Writes credentials back to wherever they came from: home or another place.
+    private func save(_ credentials: BridgeCredentials) throws {
+        if extraBridges.contains(where: { $0.isSameBridge(as: credentials) }) {
+            extraBridges = try ExtraBridgeStore.upsert(credentials)
+        } else {
+            try CredentialStore.save(credentials)
+        }
     }
 
     // MARK: Launch at login
@@ -289,6 +355,7 @@ final class AppModel {
         ) { [weak self] _ in
             MainActor.assumeIsolated {
                 self?.store.reconnect()
+                self?.checkPlaceSoon()
                 self?.store.finishExpiredFadeOuts()
                 self?.leftOn.networkMayHaveChanged()
             }
@@ -327,6 +394,7 @@ final class AppModel {
     /// Reconnect when the network comes back (Wi-Fi switch, VPN, etc.).
     private func networkChanged(satisfied: Bool) {
         if satisfied && !networkWasSatisfied { store.reconnect() }
+        if satisfied { checkPlaceSoon() }
         // Also when only the route changed (another Wi-Fi, a VPN going up or down).
         if satisfied { leftOn.networkMayHaveChanged() }
         networkWasSatisfied = satisfied
@@ -367,7 +435,7 @@ final class AppModel {
     }
 
     private func userLeft() {
-        guard awayAutomation.isEnabled, !isAway, phase == .ready else { return }
+        guard awayAutomation.isEnabled, !isAway, phase == .ready, isAtHome else { return }
         isAway = true
         lightsOnBeforeAway = store.lightIDsOn(in: awayGroups)
         guard !lightsOnBeforeAway.isEmpty else { return }
@@ -401,22 +469,34 @@ final class AppModel {
         }
     }
 
+    /// Finds the known bridge that answers here: the same one at a new address (DHCP),
+    /// or the bridge of another place after moving (home ↔ office).
     private func recoverHostIfNeeded() async {
         guard case .offline = store.connection,
-              let credentials = store.credentials,
+              let current = store.credentials,
               Date.now.timeIntervalSince(lastRecoveryAttempt) > 60
         else { return }
         lastRecoveryAttempt = .now
 
         // mDNS only: this runs every minute while offline, too often for the cloud lookup.
         let bridges = await BridgeDiscovery.discover(using: store.client, timeout: .seconds(3), usesCloud: false)
-        guard let match = bridges.first(where: { $0.id == credentials.bridgeID.lowercased() }),
-              match.host != credentials.host
+        guard case .offline = store.connection,
+              let choice = PlaceChoice.pick(home: CredentialStore.load(), extras: extraBridges, found: bridges),
+              choice != current
         else { return }
+        if choice.isSameBridge(as: current) { try? save(choice) }
+        use(choice)
+    }
 
-        var updated = credentials
-        updated.host = match.host
-        try? CredentialStore.save(updated)
-        store.connect(updated)
+    /// After waking or a network change the old bridge needs a few seconds to time out.
+    private func checkPlaceSoon() {
+        guard !extraBridges.isEmpty else { return }
+        placeCheckTask?.cancel()
+        placeCheckTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(12))
+            guard !Task.isCancelled, let self else { return }
+            lastRecoveryAttempt = .distantPast
+            await recoverHostIfNeeded()
+        }
     }
 }

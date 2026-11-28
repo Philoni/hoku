@@ -264,7 +264,7 @@ private struct ConnectedCard: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            if cloud.grantsOtherBridge(than: store.credentials) {
+            if cloud.grantsOtherBridge(than: watcher.homeCredentials) {
                 Text("Dein Hue-Konto gibt Hoku eine andere Bridge frei als die gekoppelte. Abmelden und beim Anmelden die richtige wählen.")
                     .font(.system(size: 10.5, design: .rounded))
                     .foregroundStyle(.orange)

@@ -44,6 +44,9 @@ extension AppModel {
     }
 
     func perform(_ target: LightShortcut.Target) -> ShortcutFeedback {
+        guard isAtHome else {
+            return ShortcutFeedback(title: String(localized: "Nur zu Hause"), detail: String(localized: "Kürzel schalten nur die Lampen zu Hause"), systemImage: "house", isProblem: true)
+        }
         guard store.connection == .live else {
             return ShortcutFeedback(title: String(localized: "Keine Verbindung"), detail: String(localized: "Die Bridge ist gerade nicht erreichbar"), systemImage: "wifi.slash", isProblem: true)
         }

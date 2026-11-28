@@ -173,11 +173,25 @@ struct SettingsView: View {
 
                     SectionTitle(text: String(localized: "Bridge"))
                     VStack(alignment: .leading, spacing: 5) {
+                        row("Ort", model.isAtHome ? String(localized: "Zuhause") : String(localized: "Weiterer Ort"))
                         row("Name", store.credentials?.name ?? String(localized: "Hue Bridge"))
                         row("Adresse", store.credentials?.host ?? "–")
                         row("Status", store.connection.title)
                         row("Inhalt", String(localized: "\(store.lights.count) Lampen · \(store.rooms.count) Räume · \(store.scenes.count) Szenen"))
                         Divider().opacity(0.4).padding(.vertical, 3)
+                        Button {
+                            push(.places)
+                        } label: {
+                            HStack {
+                                Text("Orte")
+                                Spacer()
+                                Text(placesSummary).foregroundStyle(.secondary)
+                                Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold)).foregroundStyle(.tertiary).accessibilityHidden(true)
+                            }
+                            .font(.system(size: 12.5, weight: .medium, design: .rounded))
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressableStyle())
                         Button {
                             push(.connection)
                         } label: {
@@ -195,7 +209,7 @@ struct SettingsView: View {
                     .background(CardBackground())
 
                     HStack {
-                        Button("Bridge trennen …", role: .destructive) { confirmForget = true }
+                        Button(model.isAtHome ? "Bridge trennen …" : "Zuhause trennen …", role: .destructive) { confirmForget = true }
                             .glassButton()
                         Spacer()
                         Button("Beenden") { NSApplication.shared.terminate(nil) }
@@ -225,6 +239,10 @@ struct SettingsView: View {
             String(localized: "hoku://raum/\(encode(room))/umschalten"),
             String(localized: "hoku://alle/aus"),
         ]
+    }
+
+    private var placesSummary: String {
+        model.extraBridges.isEmpty ? String(localized: "Nur Zuhause") : String(localized: "\(model.extraBridges.count + 1) Bridges")
     }
 
     private var shortcutSummary: String {
