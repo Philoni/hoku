@@ -1,4 +1,5 @@
 import Foundation
+import Network
 import Testing
 @testable import HueKit
 
@@ -62,5 +63,12 @@ import Testing
 
     @Test func unknownBridgesAreIgnored() {
         #expect(PlaceChoice.pick(home: home, extras: [office], found: [found("001788fffe0000ff", at: "other.example.com")]) == nil)
+    }
+}
+
+@Suite struct DiscoveryAddressTests {
+    @Test func dropsTheInterfaceScope() throws {
+        let scoped = try #require(IPv4Address("192.168.1.20%en0"))
+        #expect(BridgeDiscovery.dottedQuad(scoped) == "192.168.1.20")
     }
 }

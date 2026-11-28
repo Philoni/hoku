@@ -131,6 +131,12 @@ public enum BridgeDiscovery {
         }
     }
 
+    /// The plain address. `"\(address)"` can carry the interface ("192.168.1.20%en0") on
+    /// some networks, which is no valid URL host, so the bridge would silently go missing.
+    static func dottedQuad(_ address: IPv4Address) -> String {
+        address.rawValue.map(String.init).joined(separator: ".")
+    }
+
     /// Resolves a Bonjour service to an IPv4 address by briefly connecting to it.
     static func resolveIPv4(_ endpoint: NWEndpoint) async -> String? {
         let parameters = NWParameters.tcp
@@ -156,7 +162,7 @@ public enum BridgeDiscovery {
                 case .ready:
                     if case let .hostPort(host, _) = connection.currentPath?.remoteEndpoint,
                        case let .ipv4(address) = host {
-                        finish("\(address)")
+                        finish(dottedQuad(address))
                     } else {
                         finish(nil)
                     }
