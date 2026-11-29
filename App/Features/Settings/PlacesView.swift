@@ -10,6 +10,9 @@ struct PlacesView: View {
 
     @State private var isAdding = false
     @State private var pendingRemoval: BridgeCredentials?
+    @State private var renamingID: String?
+    @State private var draftName = ""
+    @FocusState private var nameFieldFocused: Bool
 
     var body: some View {
         VStack(spacing: 10) {
@@ -33,9 +36,11 @@ struct PlacesView: View {
                         SectionTitle(text: String(localized: "Weitere Orte"))
                         ForEach(model.extraBridges, id: \.bridgeID) { bridge in
                             placeRow(
-                                name: bridge.name ?? String(localized: "Hue Bridge"),
+                                name: bridge.placeName ?? String(localized: "Hue Bridge"),
                                 isCurrent: model.currentPlace?.isSameBridge(as: bridge) == true,
                                 systemImage: "building.2.fill",
+                                renaming: renamingID == bridge.bridgeID ? bridge : nil,
+                                onRename: { startRenaming(bridge) },
                                 onRemove: { pendingRemoval = bridge }
                             )
                         }
@@ -72,6 +77,18 @@ struct PlacesView: View {
         } message: {
             Text("Hoku vergisst den Schlüssel dieser Bridge. Dein Zuhause bleibt, wie es ist.")
         }
+    }
+
+    private func startRenaming(_ bridge: BridgeCredentials) {
+        draftName = bridge.label ?? ""
+        renamingID = bridge.bridgeID
+        nameFieldFocused = true
+    }
+
+    private func finishRenaming(_ bridge: BridgeCredentials) {
+        guard renamingID == bridge.bridgeID else { return }
+        model.renameExtra(bridge, to: draftName)
+        renamingID = nil
     }
 
     private var homeName: String {
@@ -142,19 +159,48 @@ struct PlacesView: View {
         .onChange(of: model.extraBridges.count) { isAdding = false }
     }
 
-    private func placeRow(name: String, isCurrent: Bool, systemImage: String, onRemove: (() -> Void)? = nil) -> some View {
+    private func placeRow(
+        name: String,
+        isCurrent: Bool,
+        systemImage: String,
+        renaming: BridgeCredentials? = nil,
+        onRename: (() -> Void)? = nil,
+        onRemove: (() -> Void)? = nil
+    ) -> some View {
         HStack(spacing: 9) {
             Image(systemName: systemImage)
                 .foregroundStyle(isCurrent ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                 .frame(width: 18)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
-                Text(name).font(.system(size: 12.5, weight: .medium, design: .rounded))
+                if let renaming {
+                    TextField(text: $draftName, prompt: Text(renaming.name ?? String(localized: "z. B. Büro"))) {
+                        Text("Name des Orts")
+                    }
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 12.5, weight: .medium, design: .rounded))
+                    .focused($nameFieldFocused)
+                    .onSubmit { finishRenaming(renaming) }
+                    .onExitCommand { renamingID = nil }
+                    .onChange(of: nameFieldFocused) { _, focused in
+                        if !focused { finishRenaming(renaming) }
+                    }
+                } else {
+                    Text(name).font(.system(size: 12.5, weight: .medium, design: .rounded))
+                }
                 Text(isCurrent ? String(localized: "Verbunden") : String(localized: "Nicht in Reichweite"))
                     .font(.system(size: 10.5, design: .rounded))
                     .foregroundStyle(.secondary)
             }
             Spacer()
+            if let onRename, renaming == nil {
+                Button(action: onRename) {
+                    Image(systemName: "pencil")
+                }
+                .buttonStyle(.borderless)
+                .help("Umbenennen")
+                .accessibilityLabel(Text("\(name) umbenennen"))
+            }
             if let onRemove {
                 Button(role: .destructive, action: onRemove) {
                     Image(systemName: "minus.circle")

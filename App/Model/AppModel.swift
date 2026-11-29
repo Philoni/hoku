@@ -265,6 +265,14 @@ final class AppModel {
         }
     }
 
+    func renameExtra(_ credentials: BridgeCredentials, to name: String) {
+        do {
+            extraBridges = try ExtraBridgeStore.rename(bridgeID: credentials.bridgeID, to: name)
+        } catch {
+            store.reportError(error.localizedDescription)
+        }
+    }
+
     private func pair(with bridge: DiscoveredBridge, then finish: @escaping (BridgeCredentials) throws -> Void) {
         pairingTask?.cancel()
         pairingBridge = bridge
@@ -472,20 +480,28 @@ final class AppModel {
     /// Finds the known bridge that answers here: the same one at a new address (DHCP),
     /// or the bridge of another place after moving (home ↔ office).
     private func recoverHostIfNeeded() async {
-        guard case .offline = store.connection,
-              let current = store.credentials,
+        guard shouldLookForPlace,
+              store.credentials != nil,
               Date.now.timeIntervalSince(lastRecoveryAttempt) > 60
         else { return }
         lastRecoveryAttempt = .now
 
-        // mDNS only: this runs every minute while offline, too often for the cloud lookup.
+        // mDNS only: this runs every minute, too often for the cloud lookup.
         let bridges = await BridgeDiscovery.discover(using: store.client, timeout: .seconds(3), usesCloud: false)
-        guard case .offline = store.connection,
-              let choice = PlaceChoice.pick(home: CredentialStore.load(), extras: extraBridges, found: bridges),
-              choice != current
+        guard shouldLookForPlace,
+              let current = store.credentials,
+              let choice = PlaceChoice.switchTarget(
+                  from: current, home: CredentialStore.load(), extras: extraBridges, found: bridges
+              )
         else { return }
         if choice.isSameBridge(as: current) { try? save(choice) }
         use(choice)
+    }
+
+    private var shouldLookForPlace: Bool {
+        var isOffline = false
+        if case .offline = store.connection { isOffline = true }
+        return PlaceChoice.shouldLook(isOffline: isOffline, hasOtherPlaces: !extraBridges.isEmpty)
     }
 
     /// After waking or a network change the old bridge needs a few seconds to time out.

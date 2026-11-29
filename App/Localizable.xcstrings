@@ -257,6 +257,16 @@
         }
       }
     },
+    "%@ umbenennen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename %@"
+          }
+        }
+      }
+    },
     "%@ · dynamisch": {
       "localizations": {
         "en": {
@@ -3379,6 +3389,16 @@
         }
       }
     },
+    "Name des Orts": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Place name"
+          }
+        }
+      }
+    },
     "Nein": {
       "localizations": {
         "en": {
@@ -4485,6 +4505,16 @@
         }
       }
     },
+    "Umbenennen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename"
+          }
+        }
+      }
+    },
     "Unabhängige App": {
       "localizations": {
         "en": {
@@ -5259,6 +5289,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "low"
+          }
+        }
+      }
+    },
+    "z. B. Büro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. Office"
           }
         }
       }

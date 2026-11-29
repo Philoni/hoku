@@ -130,7 +130,7 @@ struct HomeView: View {
                 .contentTransition(.opacity)
                 .lineLimit(1)
             if let place = model.currentPlace {
-                Label(place.name ?? String(localized: "Weiterer Ort"), systemImage: "building.2.fill")
+                Label(place.placeName ?? String(localized: "Weiterer Ort"), systemImage: "building.2.fill")
                     .font(.system(size: 10.5, weight: .semibold, design: .rounded))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

@@ -33,13 +33,16 @@ public struct BridgeCredentials: Codable, Hashable, Sendable {
     public var applicationKey: String
     public var clientKey: String?
     public var name: String?
+    /// The user's own name for a place, such as "Office"; `name` is what the bridge calls itself.
+    public var label: String?
 
-    public init(bridgeID: String, host: String, applicationKey: String, clientKey: String? = nil, name: String? = nil) {
+    public init(bridgeID: String, host: String, applicationKey: String, clientKey: String? = nil, name: String? = nil, label: String? = nil) {
         self.bridgeID = bridgeID
         self.host = host
         self.applicationKey = applicationKey
         self.clientKey = clientKey
         self.name = name
+        self.label = label
     }
 }
 

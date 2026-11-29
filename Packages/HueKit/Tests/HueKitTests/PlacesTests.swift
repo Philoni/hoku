@@ -44,6 +44,29 @@ import Testing
         #expect(!FileManager.default.fileExists(atPath: ExtraBridgeStore.file(in: directory).path))
     }
 
+    @Test func renamingKeepsTheNameWhenPairingAgain() throws {
+        let directory = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try ExtraBridgeStore.upsert(office, in: directory)
+        try ExtraBridgeStore.rename(bridgeID: "001788fffe000002", to: "  Office ", in: directory)
+        var paired = office
+        paired.applicationKey = "new-key"
+        let bridges = try ExtraBridgeStore.upsert(paired, in: directory)
+        #expect(bridges.first?.label == "Office")
+        #expect(bridges.first?.applicationKey == "new-key")
+    }
+
+    @Test func emptyNameGoesBackToTheBridgeName() throws {
+        let directory = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        var named = office
+        named.name = "Hue Bridge"
+        try ExtraBridgeStore.upsert(named, in: directory)
+        try ExtraBridgeStore.rename(bridgeID: office.bridgeID, to: "Office", in: directory)
+        let bridges = try ExtraBridgeStore.rename(bridgeID: office.bridgeID, to: " ", in: directory)
+        #expect(bridges.first?.placeName == "Hue Bridge")
+    }
+
     func found(_ id: String, at host: String) -> DiscoveredBridge {
         DiscoveredBridge(id: id, host: host, name: "Hue Bridge", modelID: nil)
     }
@@ -63,6 +86,33 @@ import Testing
 
     @Test func unknownBridgesAreIgnored() {
         #expect(PlaceChoice.pick(home: home, extras: [office], found: [found("001788fffe0000ff", at: "other.example.com")]) == nil)
+    }
+
+    /// Back home, the office bridge still answers through the router's VPN; mDNS sees only home.
+    @Test func switchesHomeWhileTheOfficeStillAnswers() {
+        let target = PlaceChoice.switchTarget(from: office, home: home, extras: [office], found: [
+            found("001788fffe000001", at: "home.example.com"),
+        ])
+        #expect(target?.bridgeID == home.bridgeID)
+    }
+
+    @Test func staysWhenNothingLocalAnswers() {
+        #expect(PlaceChoice.switchTarget(from: office, home: home, extras: [office], found: []) == nil)
+    }
+
+    @Test func staysOnTheCurrentBridge() {
+        var here = office
+        here.host = "office.example.com"
+        let target = PlaceChoice.switchTarget(from: here, home: home, extras: [office], found: [
+            found("001788fffe000002", at: "office.example.com"),
+        ])
+        #expect(target == nil)
+    }
+
+    @Test func looksWhileConnectedOnlyWithOtherPlaces() {
+        #expect(PlaceChoice.shouldLook(isOffline: false, hasOtherPlaces: true))
+        #expect(!PlaceChoice.shouldLook(isOffline: false, hasOtherPlaces: false))
+        #expect(PlaceChoice.shouldLook(isOffline: true, hasOtherPlaces: false))
     }
 }
 
