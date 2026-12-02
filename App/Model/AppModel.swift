@@ -27,7 +27,7 @@ final class AppModel {
         guard let current = store.credentials else { return nil }
         return extraBridges.first { $0.isSameBridge(as: current) }
     }
-    /// Siri, shortcuts, guests, the away automation and everything Hoku learns belong to
+    /// Siri, shortcuts, the away automation and everything Hoku learns belong to
     /// home only; at another place Hoku is just the menu bar.
     var isAtHome: Bool { currentPlace == nil }
 

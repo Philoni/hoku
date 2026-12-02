@@ -20,7 +20,7 @@ struct PlacesView: View {
 
             PageScroll(maxHeight: 440) {
                 VStack(spacing: 7) {
-                    Text("Hoku nimmt automatisch die Bridge, die gerade erreichbar ist. Siri, Tastenkürzel, Gäste und „Licht aus beim Verlassen“ gelten nur zu Hause.")
+                    Text("Hoku nimmt automatisch die Bridge in deinem Netzwerk. Siri, Tastenkürzel und „Licht aus, wenn ich gehe“ gelten nur zu Hause.")
                         .font(.system(size: 11, design: .rounded))
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -113,7 +113,7 @@ struct PlacesView: View {
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
                 Button("Abbrechen") { model.cancelPairing() }
-                    .buttonStyle(.glass)
+                    .glassButton()
                     .controlSize(.small)
             } else if model.isSearching {
                 Label("Suche Bridges in diesem Netzwerk …", systemImage: "magnifyingglass")
@@ -125,9 +125,9 @@ struct PlacesView: View {
                     .foregroundStyle(.secondary)
                 HStack {
                     Button("Erneut suchen") { Task { await model.search() } }
-                        .buttonStyle(.glass)
+                        .glassButton()
                     Button("Fertig") { isAdding = false }
-                        .buttonStyle(.glass)
+                        .glassButton()
                 }
                 .controlSize(.small)
             } else {
@@ -139,12 +139,12 @@ struct PlacesView: View {
                         }
                         Spacer()
                         Button("Koppeln") { model.pairExtra(with: bridge) }
-                            .buttonStyle(.glassProminent)
+                            .prominentGlassButton()
                             .controlSize(.small)
                     }
                 }
                 Button("Abbrechen") { isAdding = false }
-                    .buttonStyle(.glass)
+                    .glassButton()
                     .controlSize(.small)
             }
             if let error = model.onboardingError {

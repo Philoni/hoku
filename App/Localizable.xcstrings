@@ -5423,16 +5423,6 @@
         }
       }
     },
-    "%@ umbenennen": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rename %@"
-          }
-        }
-      }
-    },
     "%lld Bridges": {
       "localizations": {
         "en": {
@@ -5503,16 +5493,6 @@
         }
       }
     },
-    "Hoku nimmt automatisch die Bridge, die gerade erreichbar ist. Siri, Tastenkürzel, Gäste und „Licht aus beim Verlassen“ gelten nur zu Hause.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hoku automatically uses the bridge that is reachable right now. Siri, keyboard shortcuts, guests and “lights off when you leave” only apply at home."
-          }
-        }
-      }
-    },
     "Hoku vergisst den Schlüssel dieser Bridge. Dein Zuhause bleibt, wie es ist.": {
       "localizations": {
         "en": {
@@ -5529,16 +5509,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shortcuts only control the lights at home"
-          }
-        }
-      }
-    },
-    "Name des Orts": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Place name"
           }
         }
       }
@@ -5613,16 +5583,6 @@
         }
       }
     },
-    "Umbenennen": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rename"
-          }
-        }
-      }
-    },
     "Weitere Bridge hinzufügen": {
       "localizations": {
         "en": {
@@ -5673,12 +5633,12 @@
         }
       }
     },
-    "z. B. Büro": {
+    "Hoku nimmt automatisch die Bridge in deinem Netzwerk. Siri, Tastenkürzel und „Licht aus, wenn ich gehe“ gelten nur zu Hause.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "e.g. Office"
+            "value": "Hoku automatically uses the bridge on your network. Siri, shortcuts and “Lights off when I leave” only apply at home."
           }
         }
       }
