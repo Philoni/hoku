@@ -6,15 +6,22 @@ import Foundation
 public enum ExtraBridgeStore {
     static func file(in directory: URL) -> URL { directory.appending(path: "extra-bridges.json") }
 
-    public static func load(from directory: URL = CredentialStore.directory) -> [BridgeCredentials] {
-        guard let data = try? Data(contentsOf: file(in: directory)) else { return [] }
-        return (try? JSONDecoder().decode([BridgeCredentials].self, from: data)) ?? []
+    /// Only a missing file means "none". Anything else throws, so that a file that can't
+    /// be read right now is never taken for empty and overwritten with it.
+    public static func load(from directory: URL = CredentialStore.directory) throws -> [BridgeCredentials] {
+        let data: Data
+        do {
+            data = try Data(contentsOf: file(in: directory))
+        } catch CocoaError.fileReadNoSuchFile {
+            return []
+        }
+        return try JSONDecoder().decode([BridgeCredentials].self, from: data)
     }
 
     /// Adds the bridge, or replaces the entry with the same ID (pairing again, new address).
     @discardableResult
     public static func upsert(_ credentials: BridgeCredentials, in directory: URL = CredentialStore.directory) throws -> [BridgeCredentials] {
-        var bridges = load(from: directory)
+        var bridges = try load(from: directory)
         if let index = bridges.firstIndex(where: { $0.isSameBridge(as: credentials) }) {
             var updated = credentials
             updated.label = credentials.label ?? bridges[index].label
@@ -29,8 +36,10 @@ public enum ExtraBridgeStore {
     /// An empty name goes back to the bridge's own name.
     @discardableResult
     public static func rename(bridgeID: String, to label: String, in directory: URL = CredentialStore.directory) throws -> [BridgeCredentials] {
-        var bridges = load(from: directory)
-        guard let index = bridges.firstIndex(where: { $0.bridgeID.lowercased() == bridgeID.lowercased() }) else { return bridges }
+        var bridges = try load(from: directory)
+        guard let index = bridges.firstIndex(where: { $0.bridgeID.lowercased() == bridgeID.lowercased() }) else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
         let trimmed = label.trimmingCharacters(in: .whitespacesAndNewlines)
         bridges[index].label = trimmed.isEmpty ? nil : trimmed
         try save(bridges, in: directory)
@@ -39,9 +48,11 @@ public enum ExtraBridgeStore {
 
     @discardableResult
     public static func remove(bridgeID: String, in directory: URL = CredentialStore.directory) throws -> [BridgeCredentials] {
-        let bridges = load(from: directory).filter { $0.bridgeID.lowercased() != bridgeID.lowercased() }
+        let bridges = try load(from: directory).filter { $0.bridgeID.lowercased() != bridgeID.lowercased() }
         if bridges.isEmpty {
-            try? FileManager.default.removeItem(at: file(in: directory))
+            do {
+                try FileManager.default.removeItem(at: file(in: directory))
+            } catch CocoaError.fileNoSuchFile {}
         } else {
             try save(bridges, in: directory)
         }

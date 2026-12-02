@@ -144,7 +144,9 @@ extension HueStore {
     }
 
     func reload(type: String, id: String) async {
-        guard let credentials, let fresh = try? await client.resource(credentials, type: type, id: id) else { return }
+        guard let credentials, let fresh = try? await client.resource(credentials, type: type, id: id),
+              self.credentials == credentials
+        else { return }
         raw[id] = fresh
         rebuild(id, type: type)
     }
@@ -194,6 +196,8 @@ extension HueStore {
 
     private func finishFadeOutIfDue(_ groupID: String) {
         guard let fadeOut = fadeOuts[groupID], fadeOut.ends <= .now else { return }
+        // At another place the plugs aren't here; wait until they are.
+        guard fadeOut.plugIDs.isEmpty || fadeOut.plugIDs.contains(where: { lights[$0] != nil }) else { return }
         fadeOuts[groupID] = nil
         for id in fadeOut.plugIDs {
             write(type: "light", id: id, body: ["on": ["on": false]])

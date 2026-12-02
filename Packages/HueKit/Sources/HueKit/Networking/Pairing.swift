@@ -20,6 +20,7 @@ extension HueClient {
             let remaining = Int((deadline - clock.now).components.seconds)
             await onTick(remaining)
             do {
+                trust.pin(host: bridge.host, bridgeID: bridge.id)
                 let result = try await requestApplicationKey(host: bridge.host, deviceType: deviceType)
                 return BridgeCredentials(
                     bridgeID: bridge.id,

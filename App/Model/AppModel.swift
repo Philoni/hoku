@@ -21,7 +21,7 @@ final class AppModel {
     let leftOn: LeftOnWatcher
     private(set) var phase: Phase = .onboarding
     /// Bridges at other places (office …). Home is `bridge.json`; see `ExtraBridgeStore`.
-    private(set) var extraBridges: [BridgeCredentials] = Snapshot.isDemo ? [] : ExtraBridgeStore.load()
+    private(set) var extraBridges: [BridgeCredentials] = []
     /// The other place Hoku is connected to right now; nil at home.
     var currentPlace: BridgeCredentials? {
         guard let current = store.credentials else { return nil }
@@ -105,6 +105,7 @@ final class AppModel {
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
     @ObservationIgnored private let pathMonitor = NWPathMonitor()
     @ObservationIgnored private var lastRecoveryAttempt: Date = .distantPast
+    @ObservationIgnored private var searchesWithoutHome = 0
     @ObservationIgnored private var networkWasSatisfied = true
     @ObservationIgnored private var placeCheckTask: Task<Void, Never>?
 
@@ -117,6 +118,13 @@ final class AppModel {
             guard self?.isAtHome == true else { return }
             self?.usage.record(sceneID: scene.id)
             if let usage = self?.usage { UsageFile.save(usage) }
+        }
+        if !Snapshot.isDemo {
+            do {
+                extraBridges = try ExtraBridgeStore.load()
+            } catch {
+                store.reportError(String(localized: "Weitere Orte lassen sich nicht lesen: \(error.localizedDescription)"))
+            }
         }
         if Snapshot.isDemo {
             phase = .ready
@@ -209,10 +217,10 @@ final class AppModel {
                 return
             }
             let credentials = try await store.client.connect(to: bridge, applicationKey: key)
-            try CredentialStore.save(credentials)
+            try saveHome(credentials)
             manualKey = ""
             phase = .ready
-            store.connect(credentials)
+            use(credentials)
         } catch {
             onboardingError = error.localizedDescription
         }
@@ -232,7 +240,7 @@ final class AppModel {
             guard store.credentials?.bridgeID == credentials.bridgeID else { return nil }
             var updated = credentials
             updated.host = host
-            try save(updated)
+            try saveHost(of: updated)
             store.connect(updated)
             return nil
         } catch {
@@ -242,9 +250,10 @@ final class AppModel {
 
     func pair(with bridge: DiscoveredBridge) {
         pair(with: bridge) { [weak self] credentials in
-            try CredentialStore.save(credentials)
-            self?.phase = .ready
-            self?.use(credentials)
+            guard let self else { return }
+            try saveHome(credentials)
+            phase = .ready
+            use(credentials)
         }
     }
 
@@ -259,9 +268,18 @@ final class AppModel {
     }
 
     func removeExtra(_ credentials: BridgeCredentials) {
-        extraBridges = (try? ExtraBridgeStore.remove(bridgeID: credentials.bridgeID)) ?? extraBridges
-        if let current = store.credentials, current.isSameBridge(as: credentials), let home = CredentialStore.load() {
+        do {
+            extraBridges = try ExtraBridgeStore.remove(bridgeID: credentials.bridgeID)
+        } catch {
+            store.reportError(error.localizedDescription)
+            return
+        }
+        guard let current = store.credentials, current.isSameBridge(as: credentials) else { return }
+        if let home = CredentialStore.load() {
             use(home)
+        } else {
+            store.forget()
+            phase = .onboarding
         }
     }
 
@@ -328,12 +346,27 @@ final class AppModel {
         if isAtHome { syncSystemIntegrations() }
     }
 
-    /// Writes credentials back to wherever they came from: home or another place.
-    private func save(_ credentials: BridgeCredentials) throws {
+    /// A bridge is either home or another place, never both.
+    private func saveHome(_ credentials: BridgeCredentials) throws {
+        try CredentialStore.save(credentials)
         if extraBridges.contains(where: { $0.isSameBridge(as: credentials) }) {
-            extraBridges = try ExtraBridgeStore.upsert(credentials)
+            extraBridges = try ExtraBridgeStore.remove(bridgeID: credentials.bridgeID)
+        }
+    }
+
+    /// Stores a new address where the bridge is known: home or another place. Never
+    /// anything else, so one place's key can't replace another's.
+    private func saveHost(of credentials: BridgeCredentials) throws {
+        if var extra = extraBridges.first(where: { $0.isSameBridge(as: credentials) }) {
+            guard extra.host != credentials.host else { return }
+            extra.host = credentials.host
+            extraBridges = try ExtraBridgeStore.upsert(extra)
+        } else if var home = CredentialStore.load(), home.isSameBridge(as: credentials) {
+            guard home.host != credentials.host else { return }
+            home.host = credentials.host
+            try CredentialStore.save(home)
         } else {
-            try CredentialStore.save(credentials)
+            throw CocoaError(.fileNoSuchFile)
         }
     }
 
@@ -463,6 +496,7 @@ final class AppModel {
             for _ in 0..<30 where store.connection != .live {
                 try? await Task.sleep(for: .milliseconds(500))
             }
+            guard isAtHome else { return }
             store.turnOn(lightIDs: lightIDs)
         }
     }
@@ -488,13 +522,29 @@ final class AppModel {
 
         // mDNS only: this runs every minute, too often for the cloud lookup.
         let bridges = await BridgeDiscovery.discover(using: store.client, timeout: .seconds(3), usesCloud: false)
-        guard shouldLookForPlace,
+        guard !Task.isCancelled, shouldLookForPlace,
               let current = store.credentials,
               let choice = PlaceChoice.switchTarget(
                   from: current, home: CredentialStore.load(), extras: extraBridges, found: bridges
               )
-        else { return }
-        if choice.isSameBridge(as: current) { try? save(choice) }
+        else {
+            searchesWithoutHome = 0
+            return
+        }
+        // One search can miss a bridge; leave a home that answers only after two.
+        if store.connection == .live, currentPlace == nil, !choice.isSameBridge(as: current) {
+            searchesWithoutHome += 1
+            guard searchesWithoutHome >= 2 else {
+                lastRecoveryAttempt = .distantPast
+                return
+            }
+        }
+        searchesWithoutHome = 0
+        do {
+            try saveHost(of: choice)
+        } catch {
+            store.reportError(error.localizedDescription)
+        }
         use(choice)
     }
 

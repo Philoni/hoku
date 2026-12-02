@@ -48,9 +48,13 @@ public enum BridgeDiscovery {
 
     /// Verifies candidate addresses against `/api/0/config` over pinned TLS.
     public static func verify(_ candidates: [String], using client: HueClient) async -> [DiscoveredBridge] {
-        await withTaskGroup(of: DiscoveredBridge?.self) { group in
+        // Not `client`: it pins each known address to one bridge, and two places often
+        // give their bridges the same private address.
+        let probe = HueClient()
+        defer { probe.invalidate() }
+        return await withTaskGroup(of: DiscoveredBridge?.self) { group in
             for host in Set(candidates) {
-                group.addTask { try? await bridge(at: host, using: client) }
+                group.addTask { try? await bridge(at: host, using: probe) }
             }
             var bridges: [String: DiscoveredBridge] = [:]
             for await bridge in group {
@@ -104,7 +108,7 @@ public enum BridgeDiscovery {
         let clock = ContinuousClock()
         let deadline = clock.now + timeout
         var firstSeen: ContinuousClock.Instant?
-        while clock.now < deadline {
+        while clock.now < deadline, !Task.isCancelled {
             try? await Task.sleep(for: .milliseconds(250))
             if endpoints.withLock({ !$0.isEmpty }) {
                 firstSeen = firstSeen ?? clock.now

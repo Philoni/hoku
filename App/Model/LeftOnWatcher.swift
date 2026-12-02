@@ -245,7 +245,8 @@ final class LeftOnWatcher {
     func turnEverythingOff() async {
         guard Features.awayReminder else { return }
         do {
-            if store.connection == .live, location == .home {
+            if store.connection == .live, location == .home,
+               let current = store.credentials, let home = homeCredentials, current.isSameBridge(as: home) {
                 try await store.switchEverythingOff()
             } else {
                 guard !connection.grantsOtherBridge(than: homeCredentials) else {

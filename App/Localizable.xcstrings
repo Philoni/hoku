@@ -5642,6 +5642,56 @@
           }
         }
       }
+    },
+    "Nicht verbunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not connected"
+          }
+        }
+      }
+    },
+    "Licht aus, Tastenkürzel und Siri gehören zu deinem Zuhause und lassen sich nur dort ändern.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lights off, shortcuts and Siri belong to your home and can only be changed there."
+          }
+        }
+      }
+    },
+    "Hoku vergisst den Schlüssel deines Zuhauses. Weitere Orte kannst du erst wieder nutzen, wenn ein Zuhause gekoppelt ist.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoku forgets your home’s key. You can use other places again once a home is paired."
+          }
+        }
+      }
+    },
+    "Hoku darf nicht ins lokale Netzwerk: Systemeinstellungen → Datenschutz & Sicherheit → Lokales Netzwerk.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoku isn’t allowed on the local network: System Settings → Privacy & Security → Local Network."
+          }
+        }
+      }
+    },
+    "Weitere Orte lassen sich nicht lesen: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other places can’t be read: %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

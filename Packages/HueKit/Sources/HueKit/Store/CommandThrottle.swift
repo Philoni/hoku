@@ -9,6 +9,8 @@ actor CommandThrottle {
     struct Target: Hashable, Sendable {
         var type: String
         var id: String
+        /// Commands still waiting when the place changes must not reach the other bridge.
+        var bridgeID: String?
     }
 
     typealias Send = @Sendable (Target, JSONValue) async -> Void

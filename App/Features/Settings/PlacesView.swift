@@ -28,7 +28,7 @@ struct PlacesView: View {
                     SectionTitle(text: String(localized: "Zuhause"))
                     placeRow(
                         name: homeName,
-                        isCurrent: model.isAtHome,
+                        isCurrent: model.isAtHome && store.connection == .live,
                         systemImage: "house.fill"
                     )
 
@@ -37,7 +37,7 @@ struct PlacesView: View {
                         ForEach(model.extraBridges, id: \.bridgeID) { bridge in
                             placeRow(
                                 name: bridge.placeName ?? String(localized: "Hue Bridge"),
-                                isCurrent: model.currentPlace?.isSameBridge(as: bridge) == true,
+                                isCurrent: model.currentPlace?.isSameBridge(as: bridge) == true && store.connection == .live,
                                 systemImage: "building.2.fill",
                                 renaming: renamingID == bridge.bridgeID ? bridge : nil,
                                 onRename: { startRenaming(bridge) },
@@ -80,6 +80,7 @@ struct PlacesView: View {
     }
 
     private func startRenaming(_ bridge: BridgeCredentials) {
+        if let open = model.extraBridges.first(where: { $0.bridgeID == renamingID }) { finishRenaming(open) }
         draftName = bridge.label ?? ""
         renamingID = bridge.bridgeID
         nameFieldFocused = true
@@ -120,7 +121,9 @@ struct PlacesView: View {
                     .font(.system(size: 12, design: .rounded))
                     .foregroundStyle(.secondary)
             } else if newBridges.isEmpty {
-                Text("Hier ist keine neue Bridge. Bist du im Netzwerk der anderen Bridge?")
+                Text(model.isLocalNetworkDenied
+                    ? String(localized: "Hoku darf nicht ins lokale Netzwerk: Systemeinstellungen → Datenschutz & Sicherheit → Lokales Netzwerk.")
+                    : String(localized: "Hier ist keine neue Bridge. Bist du im Netzwerk der anderen Bridge?"))
                     .font(.system(size: 12, design: .rounded))
                     .foregroundStyle(.secondary)
                 HStack {
@@ -188,7 +191,7 @@ struct PlacesView: View {
                 } else {
                     Text(name).font(.system(size: 12.5, weight: .medium, design: .rounded))
                 }
-                Text(isCurrent ? String(localized: "Verbunden") : String(localized: "Nicht in Reichweite"))
+                Text(isCurrent ? String(localized: "Verbunden") : String(localized: "Nicht verbunden"))
                     .font(.system(size: 10.5, design: .rounded))
                     .foregroundStyle(.secondary)
             }

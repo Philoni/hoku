@@ -72,6 +72,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 continue
             }
             if case .openSetup = command {
+                // Setup writes to home.
+                guard model.isAtHome else { continue }
                 statusBar?.hide()
                 setup?.show(mode: .fullSetup)
                 continue

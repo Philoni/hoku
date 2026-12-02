@@ -92,6 +92,12 @@ public final class HueClient: Sendable {
         streamSession = URLSession(configuration: streamConfiguration, delegate: trust, delegateQueue: nil)
     }
 
+    /// Sessions keep their delegate alive until invalidated; for short-lived clients.
+    func invalidate() {
+        session.invalidateAndCancel()
+        streamSession.invalidateAndCancel()
+    }
+
     // MARK: Unauthenticated
 
     public func config(host: String) async throws -> BridgeConfig {

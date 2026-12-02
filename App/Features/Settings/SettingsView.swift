@@ -33,6 +33,7 @@ struct SettingsView: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(PressableStyle())
+                        .disabled(!model.isAtHome)
                         Divider().opacity(0.4)
                         Button {
                             push(.roomOrder)
@@ -67,7 +68,14 @@ struct SettingsView: View {
                     KeyboardHelp()
 
                     SectionTitle(text: String(localized: "Automationen"))
+                    if !model.isAtHome {
+                        Text("Licht aus, Tastenkürzel und Siri gehören zu deinem Zuhause und lassen sich nur dort ändern.")
+                            .font(.system(size: 11, design: .rounded))
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     AwayAutomationCard(automation: $model.awayAutomation)
+                        .disabled(!model.isAtHome)
 
                     if Features.awayReminder {
                         Button {
@@ -138,6 +146,7 @@ struct SettingsView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(PressableStyle())
+                    .disabled(!model.isAtHome)
 
                     Button {
                         presentation.openSetup()
@@ -153,6 +162,7 @@ struct SettingsView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(PressableStyle())
+                    .disabled(!model.isAtHome)
 
                     SectionTitle(text: String(localized: "Für Fortgeschrittene"))
                     VStack(alignment: .leading, spacing: 6) {
@@ -224,7 +234,11 @@ struct SettingsView: View {
         .confirmationDialog("Bridge trennen?", isPresented: $confirmForget) {
             Button("Trennen", role: .destructive) { model.forgetBridge() }
         } message: {
-            Text("Hoku vergisst den Schlüssel. Danach musst du die Link-Taste auf der Bridge erneut drücken.")
+            if !model.isAtHome {
+                Text("Hoku vergisst den Schlüssel deines Zuhauses. Weitere Orte kannst du erst wieder nutzen, wenn ein Zuhause gekoppelt ist.")
+            } else {
+                Text("Hoku vergisst den Schlüssel. Danach musst du die Link-Taste auf der Bridge erneut drücken.")
+            }
         }
     }
 

@@ -11,6 +11,16 @@ Versions `0.9.x` are public betas.
 ### Planned
 - In-app updates via Sparkle (EdDSA-signed).
 
+## [0.9.2] - Unreleased
+
+### Added
+- Places: pair bridges at other places, such as an office (Settings → Bridge → Places). Hoku uses the bridge on
+  the network you are on; home always wins. Places can be renamed.
+- Runs on macOS 15 and later.
+
+### Fixed
+- Setup could report "no bridge found" on networks where macOS adds the interface to the bridge's address.
+
 ## [0.9.1] - 2026-11-10
 
 ### Added

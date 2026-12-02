@@ -80,6 +80,7 @@ public final class HueStore {
 
     public func connect(_ credentials: BridgeCredentials) {
         disconnect()
+        if self.credentials?.isSameBridge(as: credentials) != true { clearState() }
         self.credentials = credentials
         connection = .connecting
         Task { await refresh() }
@@ -88,7 +89,8 @@ public final class HueStore {
         streamTask = Task { [weak self] in
             var hasConnectedBefore = false
             for await message in stream {
-                guard let self else { return }
+                // A cancelled stream can still deliver: never into another bridge's state.
+                guard let self, !Task.isCancelled else { return }
                 switch message {
                 case .connected:
                     connection = .live
@@ -124,7 +126,17 @@ public final class HueStore {
     public func forget() {
         disconnect()
         credentials = nil
+        clearState()
+    }
+
+    /// Nothing of one bridge may be taken for another's: callers save names and rooms
+    /// from this state as soon as the bridge changes.
+    private func clearState() {
+        reconcileTasks.values.forEach { $0.cancel() }
+        reconcileTasks = [:]
+        suppressed = [:]
         raw = [:]
+        lastSync = nil
         rebuildAll()
     }
 
@@ -132,11 +144,15 @@ public final class HueStore {
     public func refresh() async {
         guard let credentials else { return }
         do {
-            load(try await client.allResources(credentials))
+            let resources = try await client.allResources(credentials)
+            guard self.credentials == credentials else { return }
+            load(resources)
             if connection != .live { connection = .live }
         } catch HueError.unauthorized {
+            guard self.credentials == credentials else { return }
             connection = .unauthorized
         } catch {
+            guard self.credentials == credentials else { return }
             connection = .offline(error.localizedDescription)
         }
     }
@@ -607,7 +623,7 @@ public final class HueStore {
             scheduleReconcile(type: type, id: id)
         }
 
-        let target = CommandThrottle.Target(type: type, id: id)
+        let target = CommandThrottle.Target(type: type, id: id, bridgeID: credentials?.bridgeID)
         Task { await throttle.submit(body, to: target) }
     }
 
@@ -626,7 +642,7 @@ public final class HueStore {
             guard !Task.isCancelled, let self, let credentials else { return }
             self.reconcileTasks[id] = nil
             self.suppressed[id] = nil
-            if let fresh = try? await client.resource(credentials, type: type, id: id) {
+            if let fresh = try? await client.resource(credentials, type: type, id: id), self.credentials == credentials {
                 raw[id] = fresh
                 rebuild(id, type: type)
             }
@@ -634,7 +650,7 @@ public final class HueStore {
     }
 
     private func send(_ body: JSONValue, to target: CommandThrottle.Target) async {
-        guard let credentials else { return }
+        guard let credentials, target.bridgeID == credentials.bridgeID else { return }
         do {
             try await client.update(credentials, type: target.type, id: target.id, body: body)
         } catch HueError.unauthorized {

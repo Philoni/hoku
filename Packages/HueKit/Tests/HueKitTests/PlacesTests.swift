@@ -4,8 +4,8 @@ import Testing
 @testable import HueKit
 
 @Suite struct PlacesTests {
-    let home = BridgeCredentials(bridgeID: "001788fffe000001", host: "192.168.1.20", applicationKey: "home-key")
-    let office = BridgeCredentials(bridgeID: "001788FFFE000002", host: "office.example.com", applicationKey: "office-key")
+    let home = BridgeCredentials(bridgeID: "001788fffe000001", host: "home.invalid", applicationKey: "home-key")
+    let office = BridgeCredentials(bridgeID: "001788FFFE000002", host: "office.invalid", applicationKey: "office-key")
 
     func temporaryDirectory() -> URL {
         FileManager.default.temporaryDirectory.appending(path: "hoku-places-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -14,10 +14,10 @@ import Testing
     @Test func storesExtrasApartFromHome() throws {
         let directory = temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
-        #expect(ExtraBridgeStore.load(from: directory).isEmpty)
+        #expect(try ExtraBridgeStore.load(from: directory).isEmpty)
 
         try ExtraBridgeStore.upsert(office, in: directory)
-        #expect(ExtraBridgeStore.load(from: directory) == [office])
+        #expect(try ExtraBridgeStore.load(from: directory) == [office])
         #expect(!FileManager.default.fileExists(atPath: directory.appending(path: "bridge.json").path))
 
         let attributes = try FileManager.default.attributesOfItem(atPath: ExtraBridgeStore.file(in: directory).path)
@@ -65,6 +65,40 @@ import Testing
         try ExtraBridgeStore.rename(bridgeID: office.bridgeID, to: "Office", in: directory)
         let bridges = try ExtraBridgeStore.rename(bridgeID: office.bridgeID, to: " ", in: directory)
         #expect(bridges.first?.placeName == "Hue Bridge")
+    }
+
+    /// An unreadable file must never be taken for empty: that would delete every key in it.
+    @Test func unreadableFileIsNeverOverwritten() throws {
+        let directory = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try ExtraBridgeStore.upsert(office, in: directory)
+        let file = ExtraBridgeStore.file(in: directory)
+        let broken = Data("[{\"bridgeID\":".utf8)
+        try broken.write(to: file)
+        #expect(throws: (any Error).self) { try ExtraBridgeStore.upsert(office, in: directory) }
+        #expect(throws: (any Error).self) { try ExtraBridgeStore.remove(bridgeID: office.bridgeID, in: directory) }
+        #expect(throws: (any Error).self) { try ExtraBridgeStore.rename(bridgeID: office.bridgeID, to: "x", in: directory) }
+        #expect(try Data(contentsOf: file) == broken)
+    }
+
+    @Test func renamingAnUnknownPlaceThrows() throws {
+        let directory = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        #expect(throws: (any Error).self) { try ExtraBridgeStore.rename(bridgeID: "ff", to: "x", in: directory) }
+    }
+
+    /// Names and rooms are saved from the store, so nothing of home may survive the switch.
+    @MainActor @Test func switchingBridgesDropsTheOldState() throws {
+        let store = HueStore()
+        store.connect(home)
+        try store.load(HueStoreTests.fixture())
+        #expect(!store.entitySnapshot.rooms.isEmpty)
+        store.connect(home)
+        #expect(!store.entitySnapshot.rooms.isEmpty)
+        store.connect(office)
+        #expect(store.entitySnapshot.rooms.isEmpty)
+        #expect(store.lastSync == nil)
+        store.disconnect()
     }
 
     func found(_ id: String, at host: String) -> DiscoveredBridge {
