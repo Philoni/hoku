@@ -11,12 +11,12 @@ Versions `0.9.x` are public betas.
 ### Planned
 - In-app updates via Sparkle (EdDSA-signed).
 
-## [0.9.2] - Unreleased
+## [0.9.2] - 2026-12-03
 
 ### Added
 - Places: pair bridges at other places, such as an office (Settings → Bridge → Places). Hoku uses the bridge on
   the network you are on; home always wins. Places can be renamed.
-- Runs on macOS 15 and later.
+- Runs on macOS 15 (Sequoia) and later; on macOS 15 tested automatically only so far.
 
 ### Fixed
 - Setup could report "no bridge found" on networks where macOS adds the interface to the bridge's address.
@@ -80,6 +80,7 @@ First public beta.
 - A room no longer blinks after switching one of its lamps off; rooms follow their lamps at once.
 - The greeting follows the time of day again after the panel was closed for a while.
 
-[Unreleased]: https://github.com/Philoni/hoku/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/Philoni/hoku/compare/v0.9.2...HEAD
+[0.9.2]: https://github.com/Philoni/hoku/compare/v0.9.1...v0.9.2
 [0.9.1]: https://github.com/Philoni/hoku/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/Philoni/hoku/releases/tag/v0.9.0

@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://github.com/Philoni/hoku/releases/latest"><img alt="Neueste Version" src="https://img.shields.io/github/v/release/Philoni/hoku?style=flat"></a>
   <a href="https://github.com/Philoni/hoku/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/Philoni/hoku/total?style=flat"></a>
-  <img alt="macOS 26+" src="https://img.shields.io/badge/macOS-26%2B-blue?style=flat">
+  <img alt="macOS 15+" src="https://img.shields.io/badge/macOS-15%2B-blue?style=flat">
   <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-orange?style=flat">
   <a href="LICENSE"><img alt="Lizenz: MIT" src="https://img.shields.io/github/license/Philoni/hoku?style=flat"></a>
   <a href="https://github.com/Philoni/hoku/actions/workflows/ci.yml"><img alt="CI-Status" src="https://github.com/Philoni/hoku/actions/workflows/ci.yml/badge.svg"></a>
@@ -73,7 +73,7 @@ Beides, je nach Aufgabe: Hue Sync lässt dein Licht zum Bildschirm tanzen. Hoku 
 
 ## Installation
 
-**Voraussetzungen:** macOS 26 (Tahoe) oder neuer. Eine Hue Bridge v2 (eckig) oder Bridge Pro im **selben Netzwerk** wie dein Mac. Für eigene Siri-Befehle: Mit deinem Apple Account (iCloud) am Mac angemeldet.
+**Voraussetzungen:** macOS 15 (Sequoia) oder neuer. Eine Hue Bridge v2 (eckig) oder Bridge Pro im **selben Netzwerk** wie dein Mac. Für eigene Siri-Befehle: Mit deinem Apple Account (iCloud) am Mac angemeldet.
 
 ### Download
 

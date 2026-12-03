@@ -8,7 +8,7 @@ title_en: Install Hoku
 
 > In zwei Minuten in deiner Menüleiste.
 
-**Du brauchst:** einen Mac mit macOS 26 (Tahoe) oder neuer und eine Philips Hue Bridge im selben Netzwerk.
+**Du brauchst:** einen Mac mit macOS 15 (Sequoia) oder neuer und eine Philips Hue Bridge im selben Netzwerk.
 
 1. **Laden:** Hol dir die neueste **Hoku-‹Version›.dmg** von der [Release-Seite](https://github.com/Philoni/hoku/releases/latest).
 2. **Ziehen:** Öffne die Datei und zieh **Hoku** auf den Ordner **Programme**.
@@ -55,7 +55,7 @@ Normalerweise musst du hier nichts tun: Hoku findet die Bridge von selbst und fi
 
 > In your menu bar in two minutes.
 
-**You need:** a Mac with macOS 26 (Tahoe) or later and a Philips Hue Bridge on the same network.
+**You need:** a Mac with macOS 15 (Sequoia) or later and a Philips Hue Bridge on the same network.
 
 1. **Download** the latest **Hoku-‹version›.dmg** from the [releases page](https://github.com/Philoni/hoku/releases/latest).
 2. **Drag:** Open it and drag **Hoku** onto the **Applications** folder.

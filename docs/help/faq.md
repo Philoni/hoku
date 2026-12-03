@@ -15,7 +15,7 @@ Nichts. Hoku ist Open Source (MIT-Lizenz). Kein Abo, keine Werbung.
 Nein. Hoku ist ein unabhängiges Projekt von Philoni. Es ist kein Produkt von Signify oder Philips Hue und wird von Signify weder unterstützt noch geprüft. Philips Hue ist eine Marke von Signify.
 
 **Was brauche ich?**
-Einen Mac mit macOS 26 (Tahoe) oder neuer und eine Hue Bridge (die eckige Bridge oder die Bridge Pro) im selben Netzwerk. Die alte runde Bridge der ersten Generation kann Hoku nicht steuern. Ein Hue-Konto brauchst du nicht.
+Einen Mac mit macOS 15 (Sequoia) oder neuer und eine Hue Bridge (die eckige Bridge oder die Bridge Pro) im selben Netzwerk. Die alte runde Bridge der ersten Generation kann Hoku nicht steuern. Ein Hue-Konto brauchst du nicht.
 
 **Funktioniert Hoku auch unterwegs?**
 Nein. Hoku spricht direkt mit deiner Bridge, also nur im Heimnetz. Wecker und Schlafen-Routinen laufen trotzdem, denn sie liegen auf der Bridge.
@@ -48,7 +48,7 @@ Ja, immer aktuell, auch bewegte (dynamische) und smarte Szenen. Neue Szenen erst
 Jeder Mac koppelt sich einmal selbst mit der Link-Taste, die Bridge erlaubt viele Geräte. Deine Siri-Befehle kommen per iCloud auf deine anderen Macs. Jede Person richtet auf ihrem Mac eigene Befehle ein.
 
 **Mehrere Bridges?**
-Noch nicht. Hoku steuert im Moment eine Bridge. Mehrere sind geplant.
+An verschiedenen Orten ja (ab 0.9.2): Einstellungen → Bridge → **Orte** → **Weitere Bridge hinzufügen**. Hoku nimmt die Bridge in deinem Netzwerk, Zuhause hat Vorrang. Siri, Tastenkürzel und „Licht aus, wenn ich gehe“ gelten nur zu Hause. Mehrere Bridges gleichzeitig zeigt Hoku nicht.
 
 **Welche Sprachen?**
 Deutsch und Englisch (ab 0.9.1). App, Hinweise, Einrichtungs-Assistent und Siri-Befehle folgen der Systemsprache. Persönliche Siri-Befehle legt Hoku in der Sprache der App an („Wohnzimmer an“ bzw. „Living room on“). Früher angelegte Befehle funktionieren weiter. Gesprochen wird in der Sprache von Siri.
@@ -88,7 +88,7 @@ Nothing. Hoku is open source (MIT license). No subscription, no ads.
 No. Hoku is an independent project by Philoni. It is not a Signify or Philips Hue product and is not endorsed or reviewed by Signify. Philips Hue is a trademark of Signify.
 
 **What do I need?**
-A Mac with macOS 26 (Tahoe) or later and a Hue Bridge (the square bridge or the Bridge Pro) on the same network. Hoku can’t control the old round first-generation bridge. You don’t need a Hue account.
+A Mac with macOS 15 (Sequoia) or later and a Hue Bridge (the square bridge or the Bridge Pro) on the same network. Hoku can’t control the old round first-generation bridge. You don’t need a Hue account.
 
 **Does Hoku work away from home?**
 No. Hoku talks directly to your bridge, so it only works on your home network. Wake-up and bedtime routines still run, because they live on the bridge.
@@ -121,7 +121,7 @@ Yes, always up to date, including moving (dynamic) and smart scenes. For now, yo
 Each Mac pairs once with the link button, and the bridge allows many devices. Your Siri commands sync to your other Macs via iCloud. Everyone sets up their own commands on their own Mac.
 
 **Several bridges?**
-Not yet. Hoku controls one bridge for now. Support for more is planned.
+At different places, yes (from 0.9.2): Settings → Bridge → **Places** → **Add another bridge**. Hoku uses the bridge on your network, and home wins. Siri, shortcuts and “Lights off when I leave” only apply at home. Hoku doesn’t show several bridges at once.
 
 **Which languages?**
 German and English (from 0.9.1). The app, notifications, setup assistant and Siri commands follow the system language. Hoku creates personal Siri commands in the app’s language (“Wohnzimmer an” / “Living room on”). Commands created earlier keep working. You speak them in Siri’s language.
