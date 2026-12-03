@@ -43,6 +43,8 @@ release-zip: ## Release build signed with "Hoku Release Signing" → dist/ (need
 		-derivedDataPath $(RELEASE_DD) -destination 'generic/platform=macOS' -quiet \
 		MARKETING_VERSION=$(VERSION) CURRENT_PROJECT_VERSION=$(BUILD_NUMBER) \
 		CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
+		DEPLOYMENT_POSTPROCESSING=YES STRIP_INSTALLED_PRODUCT=YES STRIP_STYLE=non-global \
+		'OTHER_SWIFT_FLAGS=$$(inherited) -file-prefix-map $(CURDIR)=.' \
 		build
 	scripts/sign-and-package.sh "$(RELEASE_APP)" "$(VERSION)" "$(DIST)"
 	@# Build products must not stay registered: duplicate copies confuse Siri/Shortcuts and LNP.

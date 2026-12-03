@@ -36,6 +36,8 @@ plist="$APP/Contents/Info.plist"
 [[ $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist") == "$BUNDLE_ID" ]] || die "wrong bundle id"
 [[ $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist") == "$VERSION" ]] \
     || die "CFBundleShortVersionString != $VERSION"
+# Build paths carry the maintainer's account name.
+if grep -rqaF "$HOME/" "$APP/Contents"; then die "build path inside the app"; fi
 
 # Sign by certificate hash: no name matching, and codesign does not require the
 # self-signed certificate to be trusted (man codesign, SIGNING IDENTITIES).
