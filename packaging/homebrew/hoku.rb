@@ -1,8 +1,8 @@
 # Homebrew cask for a tap ("brew install --cask philoni/hoku/hoku").
 # On each release: set version and sha256 (dist/Hoku-<version>.dmg.sha256).
 cask "hoku" do
-  version "0.9.1"
-  sha256 "3ade8fc182d7f899f07dedd6d32751f4641515db761771dcbbd57c90bd837034"
+  version "0.9.2"
+  sha256 "586802967ebba50c922a235fd7a5f0dac41039d6d7e8aa87622d6aeccc3b8fd0"
 
   url "https://github.com/Philoni/hoku/releases/download/v#{version}/Hoku-#{version}.dmg"
   name "Hoku"
@@ -14,7 +14,7 @@ cask "hoku" do
     strategy :github_latest
   end
 
-  depends_on macos: :tahoe
+  depends_on macos: :sequoia
 
   app "Hoku.app"
 
