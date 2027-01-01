@@ -15,7 +15,7 @@ jobs:
   test-and-build:
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Privacy check
         run: scripts/privacy-check.sh
       - name: HueKit tests
@@ -32,7 +32,7 @@ jobs:
           APP=build/DerivedData/Build/Products/Release/Hoku.app
           codesign --force --deep --sign - "$APP"
           ditto -c -k --keepParent "$APP" Hoku.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: hoku-app
           path: Hoku.zip
@@ -43,7 +43,7 @@ jobs:
     needs: test-and-build
     runs-on: macos-15
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: hoku-app
       - name: Launch in demo mode and render every screen
@@ -61,7 +61,7 @@ jobs:
           kill $PID 2>/dev/null || true
           ls screens
           test -f screens/home.png && test -f screens/wizard-8-done.png
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: screens-macos-15
